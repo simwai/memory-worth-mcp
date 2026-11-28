@@ -1,22 +1,14 @@
-import 'reflect-metadata'
-import { DataSource } from 'typeorm'
+import { createClient } from '@libsql/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Database } from '../src/db/database.js'
 import { calculateTrustScore, getPopulationQuantiles } from '../src/trust/index.js'
 
 describe('Trust Scoring', () => {
-  let dataSource: DataSource
   let db: Database
 
   beforeEach(async () => {
-    dataSource = new DataSource({
-      type: 'better-sqlite3',
-      database: ':memory:',
-      synchronize: false,
-      logging: false,
-    })
-    await dataSource.initialize()
-    db = new Database(dataSource)
+    const client = createClient({ url: ':memory:' })
+    db = new Database(client)
     await db.exec(`CREATE TABLE memories (
       id TEXT PRIMARY KEY,
       trust_score REAL NOT NULL DEFAULT 0.5,
@@ -28,8 +20,7 @@ describe('Trust Scoring', () => {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       memory_id TEXT NOT NULL,
       outcome TEXT NOT NULL,
-      recorded_at INTEGER NOT NULL,
-      FOREIGN KEY (memory_id) REFERENCES memories(id)
+      recorded_at INTEGER NOT NULL
     )`)
   })
 

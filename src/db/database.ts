@@ -1,45 +1,52 @@
-import type { EntityManager } from 'typeorm'
-import { DataSource } from 'typeorm'
+import type { Client, InArgs, ResultSet } from '@libsql/client'
 
-type QueryExecutor = DataSource | EntityManager
+type QueryFn = (args: { sql: string; args: InArgs }) => Promise<ResultSet>
 
 export class Database {
-  private readonly executor: QueryExecutor
+  query: QueryFn
+  private readonly client: Client
 
-  constructor(executor: QueryExecutor) {
-    this.executor = executor
+  constructor(client: Client) {
+    this.client = client
+    this.query = (args) => client.execute(args)
   }
 
   async get(sql: string, ...params: unknown[]): Promise<unknown | undefined> {
-    const rows = await this.executor.query(sql, params)
-    return rows[0] ?? undefined
+    const result = await this.query({ sql, args: params as InArgs })
+    return result.rows[0] ?? undefined
   }
 
   async all(sql: string, ...params: unknown[]): Promise<unknown[]> {
-    return this.executor.query(sql, params)
+    const result = await this.query({ sql, args: params as InArgs })
+    return result.rows as unknown[]
   }
 
   async run(sql: string, ...params: unknown[]): Promise<void> {
-    await this.executor.query(sql, params)
+    await this.query({ sql, args: params as InArgs })
   }
 
   async transaction<T>(fn: (txDatabase: Database) => Promise<T>): Promise<T> {
-    if (this.executor instanceof DataSource) {
-      return this.executor.transaction(async (manager: EntityManager) => {
-        const tx = new Database(manager)
-        return fn(tx)
+    const tx = await this.client.transaction('write')
+    const txDb = new Database(this.client)
+    txDb.query = (args) => tx.execute(args)
+    try {
+      const result = await fn(txDb)
+      await tx.commit()
+      return result
+    } catch (err) {
+      await tx.rollback().catch(() => {
+        // ignore rollback errors
       })
+      throw err
     }
-    return fn(this)
   }
 
   async close(): Promise<void> {
-    if (this.executor instanceof DataSource) {
-      await this.executor.destroy()
-    }
+    await this.query({ sql: 'PRAGMA wal_checkpoint(TRUNCATE)', args: [] as InArgs })
+    this.client.close()
   }
 
   async exec(sql: string): Promise<void> {
-    await this.executor.query(sql)
+    await this.query({ sql, args: [] as InArgs })
   }
 }
