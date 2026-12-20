@@ -1,3 +1,5 @@
+import { createColorino } from 'colorino'
+
 type LogLevel = 'debug' | 'info' | 'warn' | 'error'
 
 const LEVEL_ORDER: Record<LogLevel, number> = {
@@ -20,21 +22,28 @@ function safeStringify(value: unknown): string {
   }
 }
 
+const colorino = createColorino({
+  debug: '#6b7280',
+  info: '#3498db',
+  warn: '#f59e0b',
+  error: '#ef4444',
+})
+
 export const logger = {
   info: (msg: string, meta?: Record<string, unknown>) => {
     if (!shouldLog('info')) return
-    console.error(safeStringify({ level: 'info', msg, ...meta, timestamp: Date.now() }))
+    colorino.info(msg, meta ? safeStringify(meta) : '')
   },
   warn: (msg: string, meta?: Record<string, unknown>) => {
     if (!shouldLog('warn')) return
-    console.error(safeStringify({ level: 'warn', msg, ...meta, timestamp: Date.now() }))
+    colorino.warn(msg, meta ? safeStringify(meta) : '')
   },
   error: (msg: string, meta?: Record<string, unknown>) => {
     if (!shouldLog('error')) return
-    console.error(safeStringify({ level: 'error', msg, ...meta, timestamp: Date.now() }))
+    colorino.error(msg, meta ? safeStringify(meta) : '')
   },
   debug: (msg: string, meta?: Record<string, unknown>) => {
     if (!shouldLog('debug')) return
-    console.error(safeStringify({ level: 'debug', msg, ...meta, timestamp: Date.now() }))
+    colorino.debug(msg, meta ? safeStringify(meta) : '')
   },
 }

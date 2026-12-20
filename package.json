@@ -1,14 +1,14 @@
 {
   "name": "memory-worth-mcp",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Persistent agent memory with trust scoring and project-scoped routing for the Model Context Protocol (MCP).",
-  "private": true,
+  "private": false,
   "type": "module",
   "license": "ISC",
   "author": "simwai",
   "repository": {
     "type": "git",
-    "url": "https://github.com/simwai/memory-worth-mcp.git"
+    "url": "git+https://github.com/simwai/memory-worth-mcp.git"
   },
   "homepage": "https://github.com/simwai/memory-worth-mcp#readme",
   "bugs": {
@@ -47,13 +47,14 @@
   "dependencies": {
     "@libsql/client": "^0.14.0",
     "@modelcontextprotocol/sdk": "^1.0.0",
+    "colorino": "^1.1.2",
     "drizzle-orm": "^0.44.2",
     "zod": "^3.22.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",
     "@swc/core": "^1.0.0",
-    "@types/node": "^20.0.0",
+    "@types/node": "^20.19.43",
     "drizzle-kit": "^0.31.5",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.1",

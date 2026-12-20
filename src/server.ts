@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { colorino } from 'colorino'
 import { closeDatabase, initializeDatabase } from './db/index.js'
 import { setDatabase } from './db/registry.js'
 import { registerAllPrompts } from './prompts/index.js'
@@ -32,12 +33,12 @@ export async function main(): Promise<void> {
     (server as unknown as { _resourceMap?: Map<string, unknown> })._resourceMap?.size ?? 5
   const promptCount =
     (server as unknown as { _promptMap?: Map<string, unknown> })._promptMap?.size ?? 4
-  console.error(
+  colorino.info(
     `memory-worth-mcp server running on stdio (tools: ${toolCount}, resources: ${resourceCount}, prompts: ${promptCount})`,
   )
 
   function shutdown(signal: string): void {
-    console.error(`Shutting down on ${signal}...`)
+    colorino.warn(`Shutting down on ${signal}...`)
     void closeDatabase(database)
     process.exit(0)
   }
