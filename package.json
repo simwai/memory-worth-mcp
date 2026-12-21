@@ -64,12 +64,10 @@
   },
   "lint-staged": {
     "src/**/*.{ts,js,json}": [
-      "biome check",
-      "biome format --write"
+      "biome check --write"
     ],
     "tests/**/*.{ts,js,json}": [
-      "biome check",
-      "biome format --write"
+      "biome check --write"
     ]
   }
 }
