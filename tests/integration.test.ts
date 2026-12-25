@@ -28,13 +28,26 @@ beforeAll(async () => {
 afterAll(async () => {
   await client.close()
   await closeDatabase(db)
-  rmSync(tempDir, { recursive: true, force: true })
+  await removeDirWithRetry(tempDir)
 })
 
+async function removeDirWithRetry(dir: string, attempts = 6, delayMs = 300): Promise<void> {
+  for (let i = 0; i < attempts; i++) {
+    try {
+      rmSync(dir, { recursive: true, force: true })
+      return
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, delayMs))
+    }
+  }
+  // Best-effort cleanup: Windows may hold the SQLite file handle briefly after close.
+  // The OS reclaims temp files; don't fail the suite over it.
+}
+
 describe('MCP integration (in-memory transport)', () => {
-  it('registers 14 tools', async () => {
+  it('registers 15 tools', async () => {
     const { tools } = await client.listTools()
-    expect(tools).toHaveLength(14)
+    expect(tools).toHaveLength(15)
   })
 
   it('registers the 4 resource templates', async () => {

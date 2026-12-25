@@ -1,6 +1,6 @@
 # memory-worth-mcp
 
-> **Persistent agent memory with trust scoring and project-scoped routing** for the Model Context Protocol (MCP). 13 tools covering search, write, wakeup, synthesize, stats, tuning, merging, invalidation, and more.
+> **Persistent agent memory with trust scoring and project-scoped routing** for the Model Context Protocol (MCP). 14 tools covering search, write, write-rule, wakeup, synthesize, stats, tuning, merging, invalidation, and more.
 
 ---
 
@@ -50,6 +50,7 @@ Default DB location: `%LOCALAPPDATA%\memory-worth\memory.db` (Windows) or `XDG_D
 | `memory_search` | Search memories by query, scope, trust level, and tags |
 | `memory_get` | Retrieve a single memory by ID |
 | `memory_write` | Create a new memory (requires `applies_when`) |
+| `memory_write_rule` | Save a general rule (forced `global` scope, auto-tagged `rule`) |
 | `memory_update` | Update content, trust score, tags, or status |
 | `memory_delete` | Soft delete (archive) or hard delete |
 | `memory_synthesize` | Combine multiple memories into a synthesized answer |
@@ -165,6 +166,22 @@ const fix = await mcp.callTool("memory_write", {
 await mcp.callTool("memory_update", {
   id: fix.id,
   trustScore: 0.9  // Becomes "high" trust
+});
+```
+
+### Save a General Rule
+
+Rules are ungrounded conventions, not tied to a specific file or line. `memory_write_rule`
+forces `global` scope and auto-tags the memory `rule`, so it surfaces at session start
+via `memory_wakeup` when trust is high.
+
+```javascript
+await mcp.callTool("memory_write_rule", {
+  project: "my-project",
+  content: "Always prefer const over let unless reassignment is needed.",
+  appliesWhen: "during code review",
+  tags: ["convention", "naming"],
+  sessionId: "abc-123"
 });
 ```
 

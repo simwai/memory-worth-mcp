@@ -13,9 +13,11 @@ import { registerMemoryTune } from './memory-tune.js'
 import { registerMemoryUpdate } from './memory-update.js'
 import { registerMemoryWakeup } from './memory-wakeup.js'
 import { registerMemoryWrite } from './memory-write.js'
+import { registerMemoryWriteRule } from './memory-write-rule.js'
 
 export function registerAllTools(server: McpServer): void {
   registerMemorySearch(server)
+  registerMemoryWriteRule(server)
   registerMemoryGet(server)
   registerMemoryWrite(server)
   registerMemoryUpdate(server)

@@ -50,11 +50,24 @@ export function registerMemoryWakeup(server: McpServer): void {
         args.project,
       )) as MemoryRowLike[]
 
+      const rules = (await database.all(
+        `
+      SELECT * FROM memories WHERE scope = 'global' AND EXISTS (SELECT 1 FROM json_each(tags) WHERE value = 'rule') AND trust_label = 'high' AND status = 'active'
+      ORDER BY trust_score DESC, updated_at DESC LIMIT 5
+    `,
+      )) as MemoryRowLike[]
+
       const result = {
         sessionId: args.sessionId,
         project: args.project,
         timestamp: Date.now(),
         highTrustMemories: highTrust.map((row) => ({
+          id: row.id,
+          summary: row.content.slice(0, 200),
+          appliesWhen: row.applies_when,
+          trustScore: row.trust_score,
+        })),
+        rules: rules.map((row) => ({
           id: row.id,
           summary: row.content.slice(0, 200),
           appliesWhen: row.applies_when,

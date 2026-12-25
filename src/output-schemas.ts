@@ -33,6 +33,14 @@ export const MemoryWriteOutputSchema = z.object({
   trustLabel: z.enum(['high', 'low', 'unproven']),
 })
 
+export const MemoryWriteRuleOutputSchema = z.object({
+  id: z.string(),
+  scope: z.enum(['project', 'global']),
+  trustScore: z.number(),
+  trustLabel: z.enum(['high', 'low', 'unproven']),
+  tags: z.array(z.string()),
+})
+
 export const MemoryUpdateOutputSchema = z.object({
   memory: MemorySchema,
 })
@@ -63,6 +71,14 @@ export const MemoryWakeupOutputSchema = z.object({
   project: z.string(),
   timestamp: z.number(),
   highTrustMemories: z.array(
+    z.object({
+      id: z.string(),
+      summary: z.string(),
+      appliesWhen: z.string(),
+      trustScore: z.number(),
+    }),
+  ),
+  rules: z.array(
     z.object({
       id: z.string(),
       summary: z.string(),
